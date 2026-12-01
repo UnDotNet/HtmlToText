@@ -32,7 +32,9 @@ public class HtmlToTextConverter
         foreach (var selector in opts.Selectors)
         {
             var cssselector = cssparser.ParseSelector(selector.Identifier);
-            if (cssselector is not null)
+            // AngleSharp compares selectors by value, so a repeated identifier is the same key;
+            // keep the first, which is the one PickSelector chose when duplicates were separate keys
+            if (cssselector is not null && !rules.ContainsKey(cssselector))
             {
                 rules.Add(cssselector, selector);
             }

@@ -87,7 +87,7 @@ internal class InlineTextBuilder
     private string? PopWord()
     {
         if (_nextLineWords.Count == 0) return null;
-#if (NETFRAMEWORK)
+#if (NETFRAMEWORK || NETSTANDARD2_0)
         var lastWord = _nextLineWords[_nextLineWords.Count - 1];
 #else
         var lastWord = _nextLineWords[^1];
