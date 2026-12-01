@@ -9,6 +9,8 @@
         <Version>1.1.0</Version>
         <!-- Only the major version, so signed .NET Framework consumers need no binding redirects between releases -->
         <AssemblyVersion>1.0.0.0</AssemblyVersion>
+        <!-- FileVersion would otherwise default to AssemblyVersion; keep it on the release (without any prerelease suffix) -->
+        <FileVersion>$([System.Text.RegularExpressions.Regex]::Match($(Version), '^\d+\.\d+\.\d+'))</FileVersion>
         
         <Authors>John Campion</Authors>
         <PackageTags>html;text;converter;html-to-text</PackageTags>
