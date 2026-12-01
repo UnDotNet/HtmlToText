@@ -13,11 +13,16 @@ public class BlockTextBuilder : IHtmlToTextBuilder
     private IStackItem _stackItem;
     private TransformerStackItem? _wordTransformer;
     public Dictionary<ISelector, Selector> CssRules = new();
+    // The default selectors, used for an element none of CssRules match (a replaced Selectors list without "*")
+    public Dictionary<ISelector, Selector> FallbackRules = new();
 
     public Selector PickSelector(IHtmlElement element)
     {
-        var results = CssRules.Where(m => m.Key.Match(element)).OrderByDescending(m => m.Key.Specificity);
-        return results.First().Value;
+        return BestMatch(CssRules) ?? BestMatch(FallbackRules)
+            ?? throw new InvalidOperationException($"No selector matches <{element.LocalName}>.");
+
+        Selector? BestMatch(Dictionary<ISelector, Selector> rules) =>
+            rules.Where(m => m.Key.Match(element)).OrderByDescending(m => m.Key.Specificity).FirstOrDefault().Value;
     }
 
     public BlockTextBuilder(Options options, Dictionary<string, string>? metaData = null)
