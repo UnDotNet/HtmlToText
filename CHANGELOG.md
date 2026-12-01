@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.1
+
+### Fixes
+
+- AssemblyVersion is 1.1.0.0 instead of 1.0.0.0. 1.2.0 and 1.3.0 lowered it below the 1.1.0.0 that 1.1.0 shipped with, so an app built against 1.1.0 failed to start with "Could not load file or assembly 'UnDotNet.HtmlToText, Version=1.1.0.0'" after upgrading
+
 ## v1.3.0
 
 ### Features
