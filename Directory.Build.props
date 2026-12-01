@@ -1,0 +1,10 @@
+<Project>
+
+    <!-- Strong naming lets signed .NET Framework assemblies reference this library.
+         The key is public on purpose (it is an identity, not a security boundary) and must never change. -->
+    <PropertyGroup>
+        <SignAssembly>true</SignAssembly>
+        <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)UnDotNet.HtmlToText.snk</AssemblyOriginatorKeyFile>
+    </PropertyGroup>
+
+</Project>

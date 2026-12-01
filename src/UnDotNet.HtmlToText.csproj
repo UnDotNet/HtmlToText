@@ -7,6 +7,10 @@
         <LangVersion>preview</LangVersion>
         <PackageId>UnDotNet.HtmlToText</PackageId>
         <Version>1.1.0</Version>
+        <!-- Only the major version, so signed .NET Framework consumers need no binding redirects between releases -->
+        <AssemblyVersion>1.0.0.0</AssemblyVersion>
+        <!-- FileVersion would otherwise default to AssemblyVersion; keep it on the release (without any prerelease suffix) -->
+        <FileVersion>$([System.Text.RegularExpressions.Regex]::Match($(Version), '^\d+\.\d+\.\d+'))</FileVersion>
         
         <Authors>John Campion</Authors>
         <PackageTags>html;text;converter;html-to-text</PackageTags>
@@ -39,7 +43,7 @@
     </ItemGroup>
     
     <ItemGroup>
-        <InternalsVisibleTo Include="UnDotNet.HtmlToText.Tests"/>
+        <InternalsVisibleTo Include="UnDotNet.HtmlToText.Tests" Key="002400000480000094000000060200000024000052534131000400000100010021794212bc530029456ecbddac260381c9cdeed72db9934987e91ffc39d44ea9c2c7038001ad91dbeebb4bbbd8ab3ed4e64ddbf03dce5d835b87356df65196341cffa0b1d72fe92bd0ab302a7725ac70406609f1eaf5fa25749fb4b3dc4b4a1b61ef6dbcb13c04580eaaa59af2e2b4aabd8dc976de90d516f7bc04d8cb68cfb1"/>
     </ItemGroup>
 
     <ItemGroup>
