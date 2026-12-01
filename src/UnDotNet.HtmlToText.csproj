@@ -8,9 +8,11 @@
         <!-- Native AOT and trimming need net7.0+, so only the net10.0 build is marked -->
         <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
         <PackageId>UnDotNet.HtmlToText</PackageId>
-        <Version>1.3.0</Version>
-        <!-- Only the major version, so signed .NET Framework consumers need no binding redirects between releases -->
-        <AssemblyVersion>1.0.0.0</AssemblyVersion>
+        <Version>1.3.1</Version>
+        <!-- Fixed, so signed .NET Framework consumers need no binding redirects between releases. Never lower it:
+             1.1.0 shipped as 1.1.0.0, and .NET won't load a lower version than the one a consumer was built against.
+             Raise it only for a major version. -->
+        <AssemblyVersion>1.1.0.0</AssemblyVersion>
         <!-- FileVersion would otherwise default to AssemblyVersion; keep it on the release (without any prerelease suffix) -->
         <FileVersion>$([System.Text.RegularExpressions.Regex]::Match($(Version), '^\d+\.\d+\.\d+'))</FileVersion>
         
