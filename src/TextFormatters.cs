@@ -374,13 +374,53 @@ public static class TextFormatters
     });
 
     //
-    // 
+    // Process a layout table: each row on its own line, the cells of a row separated by a space.
+    // (Use dataTable for tables of data aligned in columns.)
     //
     Formatters.Add("table", (elem, walk, builder, formatOptions) =>
     {
-      builder.OpenBlock(leadingLineBreaks: formatOptions.LeadingLineBreaks ?? 1);
-      walk(walk, elem.ChildNodes, builder);
+      var leadingLineBreaks = formatOptions.LeadingLineBreaks ?? 1;
+      builder.OpenBlock(leadingLineBreaks: leadingLineBreaks);
+      var firstRow = true;
+      WalkLayoutTable(elem.ChildNodes);
       builder.CloseBlock(trailingLineBreaks: formatOptions.TrailingLineBreaks ?? 1);
+
+      void WalkLayoutTable(IEnumerable<INode> nodes)
+      {
+        foreach (var node in nodes)
+        {
+          switch ((node as IElement)?.TagName.ToLower())
+          {
+            case "thead":
+            case "tbody":
+            case "tfoot":
+            case "center":
+              WalkLayoutTable(node.ChildNodes);
+              break;
+            case "tr":
+            {
+              // a block's first child block sets the block's leading line breaks, so the first row carries the table's
+              builder.OpenBlock(leadingLineBreaks: firstRow ? leadingLineBreaks : 1);
+              firstRow = false;
+              var cells = node.ChildNodes.OfType<IElement>()
+                .Where(cell => cell.TagName.ToLower() is "td" or "th");
+              var first = true;
+              foreach (var cell in cells)
+              {
+                if (!first) builder.AddInline(" ");
+                // walk the cell itself, so selectors for td/th still apply
+                walk(walk, [cell], builder);
+                first = false;
+              }
+              builder.CloseBlock(trailingLineBreaks: 1);
+              break;
+            }
+            default:
+              walk(walk, [node], builder);
+              break;
+          }
+        }
+      }
     });
     
     //

@@ -474,6 +474,46 @@ public partial class TagsTests
 
             HtmlToText(html, options).ShouldBe(expected);
         }
-    }    
+
+        [TestMethod]
+        public void ShouldPutLayoutTableRowsOnTheirOwnLinesWithCellsSpaced()
+        {
+            var html = "Before" +
+                       "<table>" +
+                       "<thead><tr><th>Item</th><th>Qty</th></tr></thead>" +
+                       "<tbody><tr><td>Widget</td><td>2</td></tr><tr><td>Gadget</td><td>1</td></tr></tbody>" +
+                       "</table>" +
+                       "After";
+
+            var expected = "Before\n\nItem Qty\nWidget 2\nGadget 1\n\nAfter";
+
+            HtmlToText(html).ShouldBe(expected);
+        }
+
+        [TestMethod]
+        public void ShouldHandleNestedLayoutTables()
+        {
+            var html = "<table><tr><td>" +
+                       "<table><tr><td>Left</td><td>Right</td></tr></table>" +
+                       "</td></tr><tr><td>Footer</td></tr></table>";
+
+            var expected = "Left Right\n\nFooter";
+
+            HtmlToText(html).ShouldBe(expected);
+        }
+
+        [TestMethod]
+        public void ShouldApplyCellSelectorsInLayoutTables()
+        {
+            var html = "<table><tr><td>a</td><td class=\"skip\">b</td><td>c</td></tr></table>";
+
+            var expected = "a c";
+
+            var options = new HtmlToTextOptions();
+            options.Selectors.Add(new Selector() { Identifier = "td.skip", Format = "skip" });
+
+            HtmlToText(html, options).ShouldBe(expected);
+        }
+    }
     
 }

@@ -68,5 +68,38 @@ public class CustomSelectors
         options.Selectors.Add(new Selector() {Identifier = ".\\2d -\\-", Format = "blockString", Options = new () {StringLiteral = "---[ cut ]---"} });
         HtmlToText(html, options).ShouldBe(expected);
     }
+
+    [TestMethod]
+    public void ShouldUseDefaultFormatsForElementsNoReplacedSelectorMatches()
+    {
+        var html = "<h1>Title</h1><p>Para with <a href=\"https://x.test\">link</a></p><div>Div</div>";
+        var expected = "Title\n\nPara with link [https://x.test]\n\nDiv";
+        var options = new HtmlToTextOptions()
+        {
+            Selectors = new List<Selector>()
+            {
+                new () { Identifier = "h1", Format = "heading", Options = new() { LeadingLineBreaks = 1, TrailingLineBreaks = 2 } },
+            }
+        };
+        HtmlToText(html, options).ShouldBe(expected);
+    }
+
+    [TestMethod]
+    public void ShouldKeepAReplacedUniversalSelectorOverTheDefaults()
+    {
+        var html = "<p>One</p><div>Two</div>";
+        var expected = "One Two";
+        var options = new HtmlToTextOptions()
+        {
+            Selectors = new List<Selector>()
+            {
+                new () { Identifier = "*", Format = "inline" },
+                new () { Identifier = "p", Format = "inline" },
+                new () { Identifier = "div", Format = "inline" },
+            }
+        };
+        HtmlToText("<p>One</p> <div>Two</div>", options).ShouldBe(expected);
+        HtmlToText(html, options).ShouldBe("OneTwo");
+    }
     
 }

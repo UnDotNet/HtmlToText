@@ -27,21 +27,25 @@ public class HtmlToTextConverter
         // selectors
         CssSelectorParser cssparser = new();
 
-        Dictionary<ISelector, Selector> rules = new();
-        
-        foreach (var selector in opts.Selectors)
+        Dictionary<ISelector, Selector> ParseRules(IEnumerable<Selector> selectors)
         {
-            var cssselector = cssparser.ParseSelector(selector.Identifier);
-            // AngleSharp compares selectors by value, so a repeated identifier is the same key;
-            // keep the first, which is the one PickSelector chose when duplicates were separate keys
-            if (cssselector is not null && !rules.ContainsKey(cssselector))
+            Dictionary<ISelector, Selector> rules = new();
+            foreach (var selector in selectors)
             {
-                rules.Add(cssselector, selector);
+                var cssselector = cssparser.ParseSelector(selector.Identifier);
+                // AngleSharp compares selectors by value, so a repeated identifier is the same key;
+                // keep the first, which is the one PickSelector chose when duplicates were separate keys
+                if (cssselector is not null && !rules.ContainsKey(cssselector))
+                {
+                    rules.Add(cssselector, selector);
+                }
             }
+            return rules;
         }
-        
+
         var builder = new BlockTextBuilder(opts, metaData);
-        builder.CssRules = rules;
+        builder.CssRules = ParseRules(opts.Selectors);
+        builder.FallbackRules = ParseRules(HtmlToTextOptions.GetDefaultSelectors());
 
         var parser = new HtmlParser();
         var doc = parser.ParseDocument(html);
